@@ -804,7 +804,18 @@ function briefNodeText(root){if(!root)return'';const chunks=[];function walk(n){
  for(const child of n.childNodes)walk(child);
  }walk(root);return chunks.join(' ')}
 function briefReadNode(id){briefSpeak(briefNodeText(document.getElementById(id)))}
-function briefFocus(){managerLoadAvatar();briefApplyPrefs();const h=document.getElementById('brief-title');if(h?.focus)h.focus({preventScroll:true})}
+function briefFocus(){
+ managerLoadAvatar();briefApplyPrefs();
+ const h=document.getElementById('brief-title');
+ if(h?.focus)h.focus({preventScroll:true});
+ // Une mission est une nouvelle vue : ne pas conserver l'ancienne ancre ni la position du tableau de bord.
+ if(window.location?.hash&&window.history?.replaceState){try{window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search)}catch(e){}}
+ window.scrollTo?.(0,0);
+ // Réappliquer après la mise en page, sans perturber un lien d'étape choisi entre-temps.
+ if(h&&typeof window.requestAnimationFrame==='function')window.requestAnimationFrame(()=>{
+  if(document.getElementById('brief-title')===h&&!window.location?.hash)window.scrollTo?.(0,0);
+ });
+}
 function briefReadResource(id){const r=BRIEF_RESOURCE_TEXT[id];if(r)briefSpeak(r)}
 window.addEventListener('pagehide',()=>briefStop(true));
 
@@ -918,7 +929,7 @@ function briefMission(k){
  const d=DATA[k],m=LIVE[k],a=answers.find(x=>x.mission===k),locked=a?.statut==='envoye',range=d.blocks.map((b,i)=>b[0]==='p'&&b[1].startsWith('Activité')?i:-1).filter(i=>i>=0),first=range[0]??d.blocks.length;
  const steps=range.map((start,index)=>liveActivity(k,d,index,start,range[index+1]??d.blocks.length,a?.contenu||{},locked));
  main.innerHTML=`<button class="live-back" onclick="polishBack()">← Retour à mon magasin</button><section class="brief-shell live-shell live-${m.color}">${briefHero(k,k+' — '+d.title,locked?'Transmise':a?'Brouillon':'À faire')}${liveProgressMarkup(range.length,locked)}${liveNav(k,range.map((_,i)=>'brief-etape-'+(i+1)))}<section class="brief-card live-dossier" id="brief-dossier"><div class="brief-card-head"><div class="live-dossier-title"><span class="live-step-icon" aria-hidden="true">📂</span><div><h3>Le dossier du jour</h3><p>${esc(m.scene)}</p></div></div><button type="button" class="brief-listen" onclick="briefReadRange('${k}',0,${first})">▶ Écouter la situation</button></div><div class="mission-context-grid"><div class="live-evidence">${proEvidence(k,d.blocks,first)}</div>${missionScene(k)}</div>${sportCatalogue(k)}${resourceMissionSummary(k)}<details><summary>📚 Le mémo métier • ${esc(d.lesson[0])}</summary><button type="button" class="brief-listen" onclick="briefReadCourse('${k}')">▶ Écouter le cours</button>${d.lesson.slice(1).map(t=>`<p>${esc(t)}</p>`).join('')}</details><details><summary>🗂️ Catalogue et règles du magasin</summary><button type="button" class="brief-listen" onclick="briefReadCommon()">▶ Écouter les documents communs</button>${render(DATA.intro.blocks,false)}</details></section>${steps.join('')}<div class="brief-footer live-finish" id="brief-rendu"><div class="live-finish-head"><span aria-hidden="true">🏁</span><div><h3>${locked?'Mission transmise !':'Prêt à transmettre ton travail ?'}</h3><p>${locked?'Ton manager a reçu ton dossier.':'Vérifie tes réponses, tes calculs et tes documents avant l’envoi.'}</p></div></div><p class="autonomy-info">Ton équipe t’aide à réfléchir. Ton rendu reste individuel, rédigé avec tes propres mots. Le copier-coller des réponses est désactivé.</p><p id="msg" role="status" aria-atomic="true"></p><p id="polish-dirty" class="polish-dirty" aria-live="polite"></p>${locked?'<p>Mission transmise — lecture seule.</p>':'<div class="live-finish-actions"><button onclick="save(false)">💾 Enregistrer mon brouillon</button><button class="live-send" onclick="save(true)">📤 Envoyer au professeur</button></div>'}</div></section>`;
- briefFocus();liveBindProgress(locked);proBind(k);polishBind(locked)
+ liveBindProgress(locked);proBind(k);polishBind(locked);briefFocus()
 }
 function briefEnhanceSpecial(){
  const shell=main.querySelector('section.audio-card');if(!shell)return;const k=liveKey,m=liveMeta(k);
@@ -952,7 +963,7 @@ function briefEnhanceSpecial(){
  if(saveButton&&sendButton){const actions=document.createElement('div');actions.className='live-finish-actions';const status=shell.querySelector('#ar-msg,#inv-msg,#poster-msg');if(status)end.append(status);actions.append(saveButton,sendButton);end.append(actions)}
  shell.append(end);
  if(role){role.insertAdjacentHTML('afterend',liveNav(k,ids,'#brief-rendu',shell.querySelector('.live-dossier')?'#'+shell.querySelector('.live-dossier').id:''))}
- briefFocus();proSpecial(k);
+ proSpecial(k);briefFocus();
 }
 
 function liveResourceSpeech(k,start,end){
