@@ -175,6 +175,12 @@
 .life-hero{background:linear-gradient(125deg,#142c58,#3545b3);color:white;border-radius:20px;padding:24px;margin:0 0 20px}.life-hero h3{color:white;font-size:clamp(1.25rem,3vw,1.8rem);margin:0 0 8px}.life-hero p{margin:0;color:#e4edff}
 .life-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:16px 0}.life-card{border:1px solid #d5deed;background:#fff;padding:18px;border-radius:16px;margin:12px 0;overflow-wrap:anywhere}.life-grid .life-card{margin:0}.life-active{border-left:5px solid #b58109;background:#fffaf0}.life-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.life-card h3,.life-card h4{margin:0 0 12px;color:#142c58}.life-tag{background:#e5ebf5;color:#142c58;padding:6px 12px;border-radius:20px;font-weight:700;font-size:.85em}.life-meta{color:#4b5b73;font-size:.85em}.life-response{margin:10px 0;border-top:1px solid #d5deed;padding-top:12px}.life-response summary,.life-card summary{cursor:pointer;font-weight:700;color:#142c58}.life-kpis strong{display:block;color:#182f60;font-size:clamp(1.2rem,4vw,2rem);margin:10px 0}.life-kpis small,.life-kpis p{color:#435370}.life-bars>div{display:grid;grid-template-columns:95px minmax(50px,1fr) minmax(100px,160px);gap:10px;align-items:center;margin:10px 0}.life-track{height:14px;background:#e3eaf5;border-radius:12px;overflow:hidden}.life-track span{height:100%;display:block;background:#3948b8;border-radius:12px}.life-role-table{min-width:1200px}.life-role-table .life-current{background:#e2f5df;color:#165527;font-weight:bold}.life-card textarea{min-height:100px}.life-card button{margin:6px 0}.perf-tabs{flex-wrap:wrap}
 @media(max-width:550px){.life-hero{padding:16px}.life-bars>div{grid-template-columns:1fr;gap:4px}.life-track{height:10px}}
+header.brand-header{flex-wrap:wrap}#life-interview-alert{white-space:nowrap}
+header.has-task-strip{flex-wrap:wrap}
+header.has-task-strip #perf-student-alert,header.has-task-strip #perf-manager-alert,header.has-task-strip #life-alert,header.has-task-strip #life-interview-alert{display:none}
+.task-strip{flex:1 0 100%;min-width:0;background:#f4f7ff;color:#152e60;border-radius:14px;padding:13px 15px;box-shadow:0 2px 6px #0001}
+.task-title{font-size:.95rem;font-weight:800;margin-bottom:6px}.task-buttons{display:flex;flex-wrap:wrap;gap:6px}.task-bell{display:inline-flex;align-items:center;gap:7px;background:#fff3d4;color:#573900;border:1px solid #c9972e;border-radius:12px;padding:9px 13px;font-weight:750;margin:0;white-space:normal;text-align:left}.task-bell b{background:#a32128;color:white;border-radius:20px;min-width:24px;padding:3px 7px;text-align:center}.task-bell:focus-visible,.task-list button:focus-visible{outline:3px solid #3c42b7;outline-offset:3px}.task-list{background:transparent;box-shadow:none;padding:7px 0;margin:6px 0 0}.task-list summary{cursor:pointer;color:#203979;font-weight:700}.task-list>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:7px;margin-top:8px}.task-list strong{grid-column:1/-1;color:#203979}.task-list button{background:white;color:#203979;border:1px solid #cad6ee;text-align:left;margin:0}.task-strip:focus-within{outline:2px solid #b5c3f6}
+@media(max-width:550px){.task-strip{padding:10px}.task-bell{font-size:.9rem}}
 </style><style>
 .resource-guide{margin:12px 0 16px;padding:12px 14px;border:1px solid #dce5f6;border-left:4px solid #3943b4;border-radius:8px;background:#f0f5ff}
 .resource-guide strong{display:block;color:#23348d;margin-bottom:8px}.resource-video{margin:10px 0 0;padding:10px 12px;border:1px solid #d6e0f3;background:#fff}.resource-video a{color:#26328e;font-weight:650}.resource-video small{color:#425471}.resource-video ul{padding-left:22px}
@@ -1224,24 +1230,24 @@ const perfBonus=n=>Math.min(2,Math.max(0,n)/50);
 const perfLatest=half=>perfData.seances.find(s=>s.demi_classe===half);
 function perfStudentSession(){const half=teamOwn()?.demi_classe;return half?perfLatest(half):null}
 function perfNotice(s,bad=false){const e=perfEl('perf-msg');if(e){e.textContent=s;e.dataset.error=String(bad)}}
-function perfReset(){lifeReset();quizReset();perfEpoch++;perfData=perfEmpty();perfReady=false;perfLoading=false;perfBusy=false;perfSessionChoice='';perfSelected='';perfAlertFingerprint='';perfAlertHistory='';perfStudentFingerprint='';perfEl('perf-student-alert')?.remove();perfEl('perf-student-status')?.remove();perfEl('perf-manager-alert')?.remove();perfEl('perf-manager-status')?.remove();clearInterval(perfPollTimer);clearInterval(perfClockTimer);perfPollTimer=perfClockTimer=null}
+function perfReset(){taskReset();lifeReset();quizReset();perfEpoch++;perfData=perfEmpty();perfReady=false;perfLoading=false;perfBusy=false;perfSessionChoice='';perfSelected='';perfAlertFingerprint='';perfAlertHistory='';perfStudentFingerprint='';perfEl('perf-student-alert')?.remove();perfEl('perf-student-status')?.remove();perfEl('perf-manager-alert')?.remove();perfEl('perf-manager-status')?.remove();clearInterval(perfPollTimer);clearInterval(perfClockTimer);perfPollTimer=perfClockTimer=null}
 async function perfFetch(){
  if(!db||!user||perfLoading)return false;
  const epoch=perfEpoch,uid=user.id;perfLoading=true;
- try{const data=check(await db.rpc('mrc_perf_load'));if(epoch!==perfEpoch||user?.id!==uid)return false;if(!data||typeof data!=='object')throw Error('Réponse indisponible.');perfData={...perfEmpty(),...data};perfReady=true;perfManagerAlert();perfStudentAlert();await lifeFetch(epoch,uid);return epoch===perfEpoch&&user?.id===uid}
+ try{const data=check(await db.rpc('mrc_perf_load'));if(epoch!==perfEpoch||user?.id!==uid)return false;if(!data||typeof data!=='object')throw Error('Réponse indisponible.');perfData={...perfEmpty(),...data};perfReady=true;perfManagerAlert();perfStudentAlert();await lifeFetch(epoch,uid);if(epoch===perfEpoch&&user?.id===uid)taskRender();return epoch===perfEpoch&&user?.id===uid}
  catch(e){if(epoch===perfEpoch)perfReady=false;return false}
  finally{if(epoch===perfEpoch)perfLoading=false}
 }
 async function perfHome(){
- await perfFetch();await quizFetch();if(!user)return;
+ taskSnapshot=null;await perfFetch();await quizFetch();if(!user)return;
  const existing=perfEl('perf-panel');existing?.remove();
  const root=document.createElement('section');root.id='perf-panel';root.className='perf-panel';
  const first=main.querySelector('section');if(first)first.after(root);else main.prepend(root);
  perfRender();
  if(!perfClockTimer)perfClockTimer=setInterval(perfUpdateClocks,1000);
  if(!perfPollTimer)perfPollTimer=setInterval(async()=>{
-  if(!user||perfBusy||quizBusy||lifeBusy||document.visibilityState==='hidden')return;
-  if(teacher){await perfFetch();return;}
+  if(!user||perfBusy||quizBusy||lifeBusy||taskBusy||document.visibilityState==='hidden')return;
+  if(teacher){const epoch=perfEpoch,uid=user.id;await perfFetch();await taskTeacherRefresh(epoch,uid);await quizFetch();if(epoch===perfEpoch)taskRender();return;}
   const before=JSON.stringify([perfData,lifeData,lifeReady]);
   if(await perfFetch()){perfLiveRefresh();quizMissionMount();if(before!==JSON.stringify([perfData,lifeData,lifeReady])&&perfEl('perf-panel')){
     // Les formulaires en cours ne sont jamais remplacés par une actualisation de fond.
@@ -1282,7 +1288,7 @@ function perfPrimeList(rows,manager=false){
 }
 function perfMessages(rows,manager=false){
  if(!rows.length)return '<p class="perf-muted">Aucune notification.</p>';
- return '<div class="perf-notes">'+rows.map(m=>'<article class="perf-note" data-type="'+esc(m.type)+'"><div class="perf-notehead"><strong>'+esc(PERF_TYPES[m.type]||m.type)+(manager?' · '+esc(perfName(m.eleve_id)):'')+'</strong><small>'+perfDate(m.created_at)+'</small></div><h4>'+esc(m.motif)+'</h4><p class="perf-pre">'+esc(m.message)+'</p><p class="perf-muted">'+(m.lu_at?'Lu le '+perfDate(m.lu_at):'Non lu')+(m.clos_at?' · clôturé le '+perfDate(m.clos_at):'')+'</p>'+
+ return '<div class="perf-notes">'+rows.map(m=>'<article id="task-msg-'+esc(m.id)+'" class="perf-note" data-type="'+esc(m.type)+'"><div class="perf-notehead"><strong>'+esc(PERF_TYPES[m.type]||m.type)+(manager?' · '+esc(perfName(m.eleve_id)):'')+'</strong><small>'+perfDate(m.created_at)+'</small></div><h4>'+esc(m.motif)+'</h4><p class="perf-pre">'+esc(m.message)+'</p><p class="perf-muted">'+(m.lu_at?'Lu le '+perfDate(m.lu_at):'Non lu')+(m.clos_at?' · clôturé le '+perfDate(m.clos_at):'')+'</p>'+
  (m.engagement?'<p><b>Engagement :</b> '+esc(m.engagement)+'</p>'+(manager&&m.engagement_received_at?'<p class="perf-muted">Reçu le '+perfDate(m.engagement_received_at)+(m.engagement_seen_at?' · Consulté le '+perfDate(m.engagement_seen_at):' · <b class="perf-new-tag">Nouveau</b>')+'</p>':'')+(manager&&perfIsNewEngagement(m)?'<button class="perf-ack" onclick="perfSeenEngagement(\''+m.id+'\')">✓ Marquer l’engagement comme lu</button>':''):'')+
  (manager&&!m.clos_at?'<button class="perf-secondary" onclick="perfClose(\''+m.id+'\')">Clôturer</button>':'')+
  (!manager&&!m.lu_at?'<button class="perf-secondary" onclick="perfRead(\''+m.id+'\')">Confirmer la lecture</button>':'')+
@@ -1318,7 +1324,7 @@ function perfTeacherMessages(){
  return '<p>Messages individuels confidentiels de la simulation. Les blâmes ne sont pas des sanctions officielles. Aucune pénalité automatique.</p><form onsubmit="perfSendMessage(event)"><div class="perf-formgrid">'+perfRecipients(false)+'<label>Type <select required id="perf-type">'+perfOptions(Object.entries(PERF_TYPES).filter(([k])=>k!=='reouverture'))+'</select></label><label>Motif <input required maxlength="100" id="perf-motif" list="perf-motifs"><datalist id="perf-motifs">'+['Attitude professionnelle exemplaire','Non-respect des consignes','Manque d’investissement','Travail non réalisé','Organisation de l’équipe','Usage non autorisé de l’IA','Autre'].map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist></label></div><label>Message personnel et amélioration attendue<textarea required maxlength="1500" placeholder=" " id="perf-message"></textarea></label><button type="submit">Envoyer la notification</button></form><h3>Historique confidentiel</h3><div id="perf-notification-history">'+perfMessages(perfOrderedMessages(),true)+'</div>';
 }
 function perfTeacherDebriefs(){
- return '<p>Les réponses individuelles sont transmises à toi seul côté professeur. Aucun élève ne voit les réponses de ses camarades.</p>'+(!perfData.debriefs.length?'<p>Aucun débriefing transmis.</p>':perfData.debriefs.map(d=>{const s=perfData.seances.find(x=>x.id===d.seance_id);return '<details class="perf-card"><summary>'+esc(perfName(d.eleve_id))+' · '+esc(s?.demi_classe||'')+' · '+perfDate(d.created_at)+'</summary><dl><dt>Réussite</dt><dd>'+esc(d.reussite)+'</dd><dt>Difficulté</dt><dd>'+esc(d.difficulte)+'</dd><dt>Objectif de progrès</dt><dd>'+esc(d.progres)+'</dd></dl></details>'}).join(''))
+ return '<p>Les réponses individuelles sont transmises à toi seul côté professeur. Aucun élève ne voit les réponses de ses camarades.</p>'+(!perfData.debriefs.length?'<p>Aucun débriefing transmis.</p>':perfData.debriefs.map(d=>{const s=perfData.seances.find(x=>x.id===d.seance_id);return '<details class="perf-card" id="task-debrief-'+esc(d.seance_id)+'-'+esc(d.eleve_id)+'"><summary>'+esc(perfName(d.eleve_id))+' · '+esc(s?.demi_classe||'')+' · '+perfDate(d.created_at)+'</summary><dl><dt>Réussite</dt><dd>'+esc(d.reussite)+'</dd><dt>Difficulté</dt><dd>'+esc(d.difficulte)+'</dd><dt>Objectif de progrès</dt><dd>'+esc(d.progres)+'</dd></dl>'+(d.manager_seen_at?'<p>✓ Consulté</p>':'<button class="perf-secondary" onclick="taskAck(\'debrief\','+lifeArg(d.seance_id)+','+lifeArg(d.eleve_id)+')">Confirmer la lecture</button>')+'</details>'}).join(''))
 }
 function perfStatus(id,k){return (k==='audio'?audioRows:k==='inventaire'?invRows:k==='canva'?posterRows:answers.filter(a=>a.mission===k)).find(x=>x.eleve_id===id)?.statut||''}
 function perfTeacherSkills(){
@@ -1344,7 +1350,8 @@ function perfRender(){
  else body=perfCompetences(user.id);
  e.innerHTML='<div class="perf-head"><div><p>ESPACE '+(teacher?'MANAGER':'COLLABORATEUR')+'</p><h2>Challenge Performance MRC</h2></div><button class="perf-secondary" onclick="perfRefresh()">↻ Actualiser</button></div>'+
  (!teacher?'<div class="perf-quick"><span>💶 '+perfFmt(perfEarned(user.id,perfPeriod))+' € fictifs · période '+perfPeriod+'</span><span>📩 '+unread+' notification'+(unread!==1?'s':'')+' non lue'+(unread!==1?'s':'')+'</span>'+quizDashboardReminder()+'</div>':'')+
- '<nav class="perf-tabs" aria-label="Suivi professionnel">'+tabs.map(([k,t])=>'<button data-perf-tab="'+k+'" aria-pressed="'+(k===perfTab)+'" onclick="perfSetTab(\''+k+'\')">'+esc(t)+(k==='messages'&&unread?' ('+unread+')':k==='life-events'&&lifeReady&&lifePending()?' ('+lifePending()+')':'')+'</button>').join('')+'</nav><div class="perf-content">'+body+'</div><p id="perf-msg" role="status" aria-live="polite"></p>';
+ '<nav class="perf-tabs" aria-label="Suivi professionnel">'+tabs.map(([k,t])=>'<button data-perf-tab="'+k+'" aria-pressed="'+(k===perfTab)+'" onclick="perfSetTab(\''+k+'\')">'+esc(t)+(k==='messages'&&unread?' ('+unread+')':k==='life-events'&&lifeReady&&lifePending()?' ('+lifePending()+')':k==='life-interview'&&lifeReady&&lifeInterviewPending()?' ('+lifeInterviewPending()+')':'')+'</button>').join('')+'</nav><div class="perf-content">'+body+'</div><p id="perf-msg" role="status" aria-live="polite"></p>';
+ taskRender();
 }
 async function perfRefresh(){if(perfBusy||lifeBusy)return;const ok=await perfFetch();perfRender();perfNotice(ok?'Informations actualisées.':'Connexion indisponible.',!ok);perfLiveRefresh()}
 async function perfAction(action,payload,success,refreshHome=false){
@@ -1452,7 +1459,7 @@ async function perfOpenStudentInbox(){
 let quizRows=[],quizReady=false,quizCurrent=null,quizChoices={},quizBusy=false,quizFetchEpoch=0,quizFilter='',quizPending='';
 async function quizFetch(){
  if(!db||!user)return false;const epoch=++quizFetchEpoch,uid=user.id;
- try{const r=check(await db.rpc('mrc_quiz_overview'));if(epoch!==quizFetchEpoch||user?.id!==uid)return false;quizRows=Array.isArray(r)?r:[];quizReady=true;return true}
+ try{const r=check(await db.rpc('mrc_quiz_overview'));if(epoch!==quizFetchEpoch||user?.id!==uid)return false;quizRows=Array.isArray(r)?r:[];quizReady=true;taskRender();return true}
  catch(e){if(epoch===quizFetchEpoch)quizReady=false;return false}
 }
 function quizReset(){quizFetchEpoch++;quizRows=[];quizReady=false;quizCurrent=null;quizChoices={};quizBusy=false;quizFilter='';quizPending=''}
@@ -1515,7 +1522,7 @@ function quizTeacher(){
  if(!quizReady)return '<p>Quiz indisponibles.</p><button onclick="quizRefresh()">Réessayer</button>';
  if(quizCurrent)return quizAttemptMarkup(quizCurrent,true);
  const rows=quizRows.filter(r=>!quizFilter||r.eleve_id===quizFilter);
- return '<div class="perf-formgrid"><label>Élève <select onchange="quizFilter=this.value;perfRender()">'+perfOptions([['','Tous les élèves'],...students.map(s=>[s.id,s.prenom])],quizFilter)+'</select></label>'+perfPeriodSelect()+'</div><button class="perf-secondary" onclick="quizRefresh()">↻ Actualiser les résultats</button><p>Primes : 3/5 = 5 € ; 4/5 = 10 € ; 5/5 = 15 €. Une seule validation par quiz, bonus global plafonné à 2 points.</p><div class="scroll"><table><thead><tr><th>Élève</th><th>Mission</th><th>Résultat</th><th>Durée</th><th>Correction</th><th>Prime</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(perfName(r.eleve_id))+'</td><td>'+esc(r.mission)+'</td><td>'+r.score+'/5</td><td>'+quizTime(r)+'</td><td><button class="perf-secondary" onclick="quizReview(\''+r.id+'\')">Voir</button></td><td>'+(r.considered_at?'Traitée':quizPrime(r.score)?'<button onclick="quizAward(\''+r.id+'\')">Valider '+quizPrime(r.score)+' €</button>':'Non éligible')+'</td></tr>').join('')+'</tbody></table></div>'+(rows.length?'':'<p>Aucun quiz transmis.</p>')
+ return '<div class="perf-formgrid"><label>Élève <select onchange="quizFilter=this.value;perfRender()">'+perfOptions([['','Tous les élèves'],...students.map(s=>[s.id,s.prenom])],quizFilter)+'</select></label>'+perfPeriodSelect()+'</div><button class="perf-secondary" onclick="quizRefresh()">↻ Actualiser les résultats</button><p>Primes : 3/5 = 5 € ; 4/5 = 10 € ; 5/5 = 15 €. Une seule validation par quiz, bonus global plafonné à 2 points.</p><div class="scroll"><table><thead><tr><th>Élève</th><th>Mission</th><th>Résultat</th><th>Durée</th><th>Correction</th><th>Prime</th></tr></thead><tbody>'+rows.map(r=>'<tr id="task-quiz-'+esc(r.id)+'"><td>'+esc(perfName(r.eleve_id))+'</td><td>'+esc(r.mission)+'</td><td>'+r.score+'/5</td><td>'+quizTime(r)+'</td><td><button class="perf-secondary" onclick="quizReview(\''+r.id+'\')">Voir</button></td><td>'+(r.considered_at?'Traitée':quizPrime(r.score)?'<button onclick="quizAward(\''+r.id+'\')">Valider '+quizPrime(r.score)+' €</button>':'Non éligible')+'</td></tr>').join('')+'</tbody></table></div>'+(rows.length?'':'<p>Aucun quiz transmis.</p>')
 }
 async function quizReview(id){if(!teacher||quizBusy)return;quizBusy=true;try{quizCurrent=check(await db.rpc('mrc_quiz_review',{p_attempt:id}));perfRender()}catch(e){perfNotice(e.message,true)}finally{quizBusy=false}}
 async function quizAward(id){if(!teacher||quizBusy)return;const r=quizRows.find(x=>x.id===id);if(!r||r.considered_at||!quizPrime(r.score)||!confirm('Valider la prime de '+quizPrime(r.score)+' € pour '+perfName(r.eleve_id)+' (période '+perfPeriod+') ?'))return;quizBusy=true;try{check(await db.rpc('mrc_quiz_award',{p_attempt:id,p_period:perfPeriod}));await quizFetch();await perfFetch();perfRender();perfNotice('Prime de connaissances attribuée.')}catch(e){perfNotice(e.message,true)}finally{quizBusy=false}}
@@ -1561,28 +1568,28 @@ let lifeData=lifeEmpty(),lifeReady=false,lifeBusy=false,lifeHalf='A',lifeWeek=1,
 const lifeArg=v=>esc(JSON.stringify(v));
 const lifeField=(id,label,max=1500,value='')=>'<label>'+esc(label)+'<textarea required maxlength="'+max+'" id="'+id+'" placeholder=" ">'+esc(value)+'</textarea></label>';
 const lifeRole=(position,passage,seance)=>LIFE_ROLES[(Number(position)-1+2*(Number(passage)-1)+Number(seance)-1)%3];
-function lifeReset(){lifeData=lifeEmpty();lifeReady=false;lifeBusy=false;lifeHalf='A';lifeWeek=1;lifeRoleHalf='A';lifeFingerprint='';perfEl('life-alert')?.remove();perfEl('life-alert-status')?.remove()}
+function lifeReset(){lifeData=lifeEmpty();lifeReady=false;lifeBusy=false;lifeHalf='A';lifeWeek=1;lifeRoleHalf='A';lifeFingerprint='';lifeInterviewFingerprint='';perfEl('life-interview-alert')?.remove();perfEl('life-interview-status')?.remove();perfEl('life-alert')?.remove();perfEl('life-alert-status')?.remove()}
 async function lifeFetch(epoch,uid){
- try{const r=check(await db.rpc('mrc_life_load'));if(epoch!==perfEpoch||user?.id!==uid)return;if(!r||!Array.isArray(r.events))throw Error('Module indisponible');lifeData={...lifeEmpty(),...r};lifeReady=true;lifeAlert()}
- catch(e){if(epoch===perfEpoch){lifeData=lifeEmpty();lifeReady=false;lifeAlert()}}
+ try{const r=check(await db.rpc('mrc_life_load'));if(epoch!==perfEpoch||user?.id!==uid)return;if(!r||!Array.isArray(r.events))throw Error('Module indisponible');lifeData={...lifeEmpty(),...r};lifeReady=true;lifeAlert();lifeInterviewAlert();taskRender()}
+ catch(e){if(epoch===perfEpoch){lifeData=lifeEmpty();lifeReady=false;lifeAlert();lifeInterviewAlert();taskRender()}}
 }
 function lifePending(){return teacher?lifeData.recipients.filter(r=>r.sent_at&&!r.retour).length:lifeData.events.filter(e=>!e.closed_at&&lifeData.recipients.some(r=>r.event_id===e.id&&!r.sent_at)).length}
 function lifeAlert(){
  const h=document.querySelector('header');if(!h)return;
  if(!lifeReady||!user){perfEl('life-alert')?.remove();perfEl('life-alert-status')?.remove();return}
  let b=perfEl('life-alert'),s=perfEl('life-alert-status');
- if(!b){b=document.createElement('button');b.id='life-alert';b.type='button';b.className='perf-manager-alert';b.addEventListener('click',lifeOpen);const logout=perfEl('logout');if(logout?.parentElement===h)logout.before(b);else h.append(b)}
+ if(!b){b=document.createElement('button');b.id='life-alert';b.type='button';b.className='perf-manager-alert';b.addEventListener('click',()=>lifeOpen('life-events'));const logout=perfEl('logout');if(logout?.parentElement===h)logout.before(b);else h.append(b)}
  if(!s){s=document.createElement('span');s.id='life-alert-status';s.className='perf-alert-sr';s.setAttribute('role','status');s.setAttribute('aria-live','polite');h.append(s)}
  const n=lifePending(),fp=String(n)+'|'+lifeData.events.map(e=>e.id+e.closed_at).join(',');
  b.dataset.unread=String(n>0);b.innerHTML='⚡ <span>Imprévus</span> <b class="perf-alert-count">'+n+'</b>';b.setAttribute('aria-label',n+(teacher?' réponses à traiter':' imprévus à traiter')+'. Ouvrir les imprévus.');
  if(fp!==lifeFingerprint){s.textContent=n?n+(teacher?' réponses à traiter.':' imprévus à traiter.'):'Aucun imprévu à traiter.';lifeFingerprint=fp}
  const tab=perfEl('perf-panel')?.querySelector('[data-perf-tab="life-events"]');if(tab)tab.textContent='Imprévus'+(n?' ('+n+')':'');
 }
-async function lifeOpen(){
+async function lifeOpen(tab='life-events'){
  if(!user||perfBusy||lifeBusy)return;
  const panel=perfEl('perf-panel');
- if(panel){if(perfTab==='quiz'&&quizCurrent&&!quizCurrent.finished_at&&Object.keys(quizChoices).length&&!confirm('Quitter le quiz en cours ? Tes choix non transmis seront conservés tant que cette page reste ouverte.'))return;if([...panel.querySelectorAll('form textarea,form input')].some(x=>x.value!==x.defaultValue&&String(x.value||'').trim())&&!confirm('Quitter le formulaire sans transmettre ?'))return;perfTab='life-events';perfRender()}
- else{if(!teacher&&(polishBusy||arBusy||arRequest||posterBusy||arRecorder?.state==='recording'))return alert('Termine la sauvegarde ou l’enregistrement avant de quitter.');if(!confirm('Revenir au magasin ? Enregistre ton travail avant de quitter.'))return;perfTab='life-events';await home()}
+ if(panel){if(perfTab===tab){panel.scrollIntoView?.({behavior:'smooth',block:'start'});return}if(perfTab==='quiz'&&quizCurrent&&!quizCurrent.finished_at&&Object.keys(quizChoices).length&&!confirm('Quitter le quiz en cours ? Tes choix non transmis seront conservés tant que cette page reste ouverte.'))return;if([...panel.querySelectorAll('form textarea,form input')].some(x=>x.value!==x.defaultValue&&String(x.value||'').trim())&&!confirm('Quitter le formulaire sans transmettre ?'))return;perfTab=tab;perfRender()}
+ else{if(!teacher&&(polishBusy||arBusy||arRequest||posterBusy||arRecorder?.state==='recording'))return alert('Termine la sauvegarde ou l’enregistrement avant de quitter.');if(!confirm('Revenir au magasin ? Enregistre ton travail avant de quitter.'))return;perfTab=tab;await home()}
  perfEl('perf-panel')?.scrollIntoView?.({behavior:'smooth',block:'start'});
 }
 async function lifeAction(action,payload,message){
@@ -1598,9 +1605,9 @@ function lifeEvents(){
  if(!lifeReady)return lifeUnavailable();
  const items=lifeData.events.map(e=>{
  const rs=lifeData.recipients.filter(r=>r.event_id===e.id),r=rs[0],sent=rs.filter(r=>r.sent_at).length;
- return '<article class="life-card '+(!e.closed_at?'life-active':'')+'"><div class="life-card-head"><h3>'+esc(e.titre)+'</h3><span class="life-tag">'+(e.closed_at?'Clôturé':teacher?'En cours':r?.sent_at?'Transmis':'À traiter')+'</span></div><p class="life-meta">'+perfDate(e.created_at)+(teacher?' · Demi-classe '+esc(e.demi_classe)+(e.equipe?' · équipe '+teamLetter(e.equipe):' · toutes les équipes'):'')+'</p><p class="perf-pre">'+esc(e.consigne)+'</p><button class="perf-secondary" onclick="lifeListen('+lifeArg(e.consigne)+')">▶ Écouter la consigne</button>'+
- (teacher?'<p><b>'+sent+' / '+rs.length+' réponses reçues</b></p>'+(!e.closed_at?'<button class="perf-secondary" onclick="lifeClose('+lifeArg(e.id)+')">Clôturer les réponses</button>':'')+rs.map(x=>'<details class="life-response"><summary>'+esc(perfName(x.eleve_id))+' — '+(x.sent_at?(x.retour?'Retour envoyé':'Réponse reçue'):'En attente')+'</summary>'+(x.sent_at?'<p class="perf-pre">'+esc(x.reponse)+'</p><form onsubmit="lifeFeedback(event,\'event_feedback\','+lifeArg(e.id)+','+lifeArg(x.eleve_id)+')">'+lifeField('life-fb-'+e.id+'-'+x.eleve_id,'Retour individuel',1000,x.retour||'')+'<button>Envoyer le retour</button></form>':'')+'</details>').join(''):
- r?.sent_at?'<h4>Ma réponse transmise</h4><p class="perf-pre">'+esc(r.reponse)+'</p>'+(r.retour?'<h4>Retour de Monsieur Bonnet</h4><p class="perf-pre">'+esc(r.retour)+'</p>':'<p>En attente du retour de ton manager.</p>'):
+ return '<article id="task-event-'+esc(e.id)+'" class="life-card '+(!e.closed_at?'life-active':'')+'"><div class="life-card-head"><h3>'+esc(e.titre)+'</h3><span class="life-tag">'+(e.closed_at?'Clôturé':teacher?'En cours':r?.sent_at?'Transmis':'À traiter')+'</span></div><p class="life-meta">'+perfDate(e.created_at)+(teacher?' · Demi-classe '+esc(e.demi_classe)+(e.equipe?' · équipe '+teamLetter(e.equipe):' · toutes les équipes'):'')+'</p><p class="perf-pre">'+esc(e.consigne)+'</p><button class="perf-secondary" onclick="lifeListen('+lifeArg(e.consigne)+')">▶ Écouter la consigne</button>'+
+ (teacher?'<p><b>'+sent+' / '+rs.length+' réponses reçues</b></p>'+(!e.closed_at?'<button class="perf-secondary" onclick="lifeClose('+lifeArg(e.id)+')">Clôturer les réponses</button>':'')+rs.map(x=>'<details class="life-response" id="task-event-'+esc(e.id)+'-'+esc(x.eleve_id)+'"><summary>'+esc(perfName(x.eleve_id))+' — '+(x.sent_at?(x.retour?'Retour envoyé':'Réponse reçue'):'En attente')+'</summary>'+(x.sent_at?'<p class="perf-pre">'+esc(x.reponse)+'</p><form onsubmit="lifeFeedback(event,\'event_feedback\','+lifeArg(e.id)+','+lifeArg(x.eleve_id)+')">'+lifeField('life-fb-'+e.id+'-'+x.eleve_id,'Retour individuel',1000,x.retour||'')+'<button>Envoyer le retour</button></form>':'')+'</details>').join(''):
+ r?.sent_at?'<h4>Ma réponse transmise</h4><p class="perf-pre">'+esc(r.reponse)+'</p>'+(r.retour?'<h4>Retour de Monsieur Bonnet</h4><p class="perf-pre">'+esc(r.retour)+'</p>'+taskEventAckMarkup(r):'<p>En attente du retour de ton manager.</p>'):
  e.closed_at?'<p>La réception des réponses est clôturée.</p>':'<p>Échange avec ton équipe, puis envoie ta propre réponse.</p><form onsubmit="lifeRespond(event,'+lifeArg(e.id)+')">'+lifeField('life-answer-'+e.id,'Ma décision et sa justification',2000)+'<button>Transmettre ma réponse</button></form>')+'</article>'
  }).join('');
  const launch=teacher?'<div class="life-hero"><h3>⚡ Déclencher un imprévu</h3><p>Choisis un événement, adapte la consigne, puis envoie-le à une équipe ou à une demi-classe.</p></div><form onsubmit="lifeLaunch(event)"><div class="perf-formgrid"><label>Demi-classe<select id="life-event-half"><option>A</option><option>B</option></select></label><label>Équipe<select id="life-event-team">'+perfOptions([['','Toutes les équipes'],...Array.from({length:5},(_,i)=>[String(i+1),'Équipe '+teamLetter(i+1)])])+'</select></label><label>Situation<select onchange="lifeTemplate(this.value)">'+perfOptions([['','Personnalisée'],...LIFE_MODELS.map((x,i)=>[String(i),x[0]])])+'</select></label></div><label>Titre<input id="life-title" required maxlength="100"></label>'+lifeField('life-consigne','Consigne',1500)+'<button type="submit">⚡ Déclencher maintenant</button></form>':'<div class="life-hero"><h3>⚡ Le magasin a besoin de toi !</h3><p>Traite les situations envoyées par Monsieur Bonnet. Ton travail reste individuel.</p></div>';
@@ -1615,9 +1622,9 @@ function lifeInterview(){
  if(!lifeReady)return lifeUnavailable();
  const render=i=>LIFE_QUESTIONS.map(([k,label])=>'<h4>'+esc(label)+'</h4><p class="perf-pre">'+esc(i[k])+'</p>').join('');
  const hero='<div class="life-hero"><h3>🤝 Entretien professionnel de fin de parcours</h3><p>Prépare ton bilan personnel et échange avec Monsieur Bonnet, comme dans une entreprise.</p></div>';
- if(teacher)return hero+'<div class="life-grid">'+['A','B'].map(h=>{const open=lifeData.settings.find(x=>x.demi_classe===h)?.actif;return '<article class="life-card"><h3>Demi-classe '+h+'</h3><p>'+(open?'Entretiens ouverts':'Entretiens fermés')+'</p><button onclick="lifeInterviewToggle(\''+h+'\','+(!open)+')">'+(open?'Fermer les remises':'Ouvrir les entretiens')+'</button></article>'}).join('')+'</div><h3>Entretiens reçus : '+lifeData.interviews.length+'</h3>'+ (lifeData.interviews.map(i=>'<details class="life-card"><summary>'+esc(perfName(i.eleve_id))+' · '+perfDate(i.sent_at)+'</summary>'+render(i)+'<form onsubmit="lifeFeedback(event,\'interview_feedback\',null,'+lifeArg(i.eleve_id)+')">'+lifeField('life-ifb-'+i.eleve_id,'Appréciation et pistes de progression',1500,i.retour||'')+'<button>Envoyer mon retour</button></form></details>').join('')||'<p>Aucun entretien transmis.</p>');
+ if(teacher)return hero+'<div class="life-grid">'+['A','B'].map(h=>{const open=lifeData.settings.find(x=>x.demi_classe===h)?.actif;return '<article class="life-card"><h3>Demi-classe '+h+'</h3><p>'+(open?'Entretiens ouverts':'Entretiens fermés')+'</p><button onclick="lifeInterviewToggle(\''+h+'\','+(!open)+')">'+(open?'Fermer les remises':'Ouvrir les entretiens')+'</button></article>'}).join('')+'</div><h3>Entretiens reçus : '+lifeData.interviews.length+'</h3>'+ (lifeData.interviews.map(i=>'<details class="life-card" id="task-interview-'+esc(i.eleve_id)+'"><summary>'+esc(perfName(i.eleve_id))+' · '+perfDate(i.sent_at)+(i.retour?' · Retour envoyé':' · À traiter')+'</summary>'+render(i)+'<form onsubmit="lifeFeedback(event,\'interview_feedback\',null,'+lifeArg(i.eleve_id)+')">'+lifeField('life-ifb-'+i.eleve_id,'Appréciation et pistes de progression',1500,i.retour||'')+'<button>Envoyer mon retour</button></form></details>').join('')||'<p>Aucun entretien transmis.</p>');
  const i=lifeData.interviews.find(x=>x.eleve_id===user.id),open=lifeData.settings.some(x=>x.actif);
- return hero+(i?'<div class="life-card"><h3>Mon bilan transmis</h3>'+render(i)+(i.retour?'<h3>Retour de Monsieur Bonnet</h3><p class="perf-pre">'+esc(i.retour)+'</p>':'<p>Ton bilan est prêt pour ton entretien.</p>')+'</div>':open?'<form onsubmit="lifeInterviewSubmit(event)">'+LIFE_QUESTIONS.map(([k,label])=>lifeField('life-i-'+k,label)).join('')+'<button>Transmettre mon bilan</button></form>':'<p>Ton manager ouvrira les entretiens en fin de parcours.</p>');
+ return hero+'<div id="task-interview-own">'+(i?'<div class="life-card"><h3>Mon bilan transmis</h3>'+render(i)+(i.retour?'<h3>Retour de Monsieur Bonnet</h3><p class="perf-pre">'+esc(i.retour)+'</p>'+lifeInterviewAckMarkup(i):'<p>Ton bilan est prêt pour ton entretien.</p>')+'</div>':open?'<form onsubmit="lifeInterviewSubmit(event)">'+LIFE_QUESTIONS.map(([k,label])=>lifeField('life-i-'+k,label)).join('')+'<button>Transmettre mon bilan</button></form>':'<p>Ton manager ouvrira les entretiens en fin de parcours.</p>')+'</div>';
 }
 function lifeInterviewToggle(h,actif){if(confirm((actif?'Ouvrir':'Fermer')+' les entretiens de la demi-classe '+h+' ?'))lifeAction('interview_open',{demi_classe:h,actif},'Disponibilité modifiée.')}
 function lifeInterviewSubmit(e){e.preventDefault();const p=Object.fromEntries(LIFE_QUESTIONS.map(([k])=>[k,perfVal('life-i-'+k).trim()]));if(Object.values(p).every(Boolean)&&confirm('Transmettre définitivement ton bilan personnel ?'))lifeAction('interview',p,'Bilan transmis.')}
@@ -1649,6 +1656,152 @@ function lifeToday(){
  const own=teamOwn(),plan=own&&teamPlan(own.demi_classe);if(!own||!plan)return '';
  const r=lifeRole(own.position,plan.passage,plan.seance);if(!r)return '';
  return '<div class="life-card"><h3>Ta responsabilité aujourd’hui : '+esc(r[0])+'</h3><p>'+esc(r[1])+'</p><button class="perf-secondary" onclick="perfSetTab(\'life-roles\')">Voir mon planning des responsabilités</button></div>';
+}
+
+
+let lifeInterviewFingerprint='';
+function lifeInterviewPending(){
+ if(!lifeReady||!user)return 0;
+ if(teacher)return lifeData.interviews.filter(i=>!i.retour).length;
+ const i=lifeData.interviews.find(x=>x.eleve_id===user.id);
+ return i?(i.retour&&!i.retour_lu_at?1:0):(lifeData.settings.some(x=>x.actif)?1:0);
+}
+function lifeInterviewAlert(){
+ const h=document.querySelector('header');if(!h)return;
+ if(!lifeReady||!user){perfEl('life-interview-alert')?.remove();perfEl('life-interview-status')?.remove();return}
+ let b=perfEl('life-interview-alert'),s=perfEl('life-interview-status');
+ if(!b){b=document.createElement('button');b.id='life-interview-alert';b.type='button';b.className='perf-manager-alert';b.addEventListener('click',()=>lifeOpen('life-interview'));const logout=perfEl('logout');if(logout?.parentElement===h)logout.before(b);else h.append(b)}
+ if(!s){s=document.createElement('span');s.id='life-interview-status';s.className='perf-alert-sr';s.setAttribute('role','status');s.setAttribute('aria-live','polite');h.append(s)}
+ const n=lifeInterviewPending(),i=lifeData.interviews.find(x=>x.eleve_id===user.id);
+ const description=teacher?(n+' entretien'+(n===1?'':'s')+' à traiter'):n?(i?.retour?'Nouveau retour de ton manager':'Ton entretien est à préparer'):'Aucun entretien à traiter';
+ const fp=description+'|'+(i?.retour_revision||'')+'|'+lifeData.interviews.filter(x=>!x.retour).map(x=>x.eleve_id).sort().join(',');
+ b.dataset.unread=String(n>0);b.innerHTML='🔔 <span>'+ (teacher?'Entretiens':'Mon entretien')+'</span> <b class="perf-alert-count">'+n+'</b>';b.setAttribute('aria-label',description+'. Ouvrir les entretiens.');
+ if(fp!==lifeInterviewFingerprint){s.textContent=description;lifeInterviewFingerprint=fp}
+ const tab=perfEl('perf-panel')?.querySelector('[data-perf-tab="life-interview"]');if(tab)tab.textContent=(teacher?'Entretiens':'Mon entretien')+(n?' ('+n+')':'');
+}
+function lifeInterviewAckMarkup(i){
+ if(i.retour_lu_at)return '<p>✓ Lecture du retour confirmée.</p>';
+ if(!i.retour_revision)return '<p>Actualise la plateforme après installation de la cloche.</p>';
+ return '<button class="perf-secondary" onclick="lifeInterviewAck('+lifeArg(i.retour_revision)+')">Confirmer la lecture du retour</button>';
+}
+async function lifeInterviewAck(revision){
+ if(teacher||!user||lifeBusy||perfBusy||perfLoading)return;
+ const i=lifeData.interviews.find(x=>x.eleve_id===user.id);
+ if(!i?.retour||i.retour_revision!==revision||i.retour_lu_at)return;
+ const epoch=perfEpoch,uid=user.id;lifeBusy=true;
+ try{const ok=check(await db.rpc('mrc_life_interview_ack',{p_revision:revision}));if(epoch!==perfEpoch||user?.id!==uid)return;await lifeFetch(epoch,uid);perfRender();perfNotice(ok?'Lecture confirmée.':'Un nouveau retour est disponible. Consulte-le à nouveau.')}
+ catch(e){if(epoch===perfEpoch)perfNotice(e.message,true)}
+ finally{if(epoch===perfEpoch)lifeBusy=false}
+}
+
+/* Actions à traiter : raccourcis vers la tâche précise, pas de validation automatique. */
+let taskGroups=[],taskFingerprint='',taskSnapshot=null,taskBusy=false;
+function taskReset(){taskGroups=[];taskFingerprint='';taskSnapshot=null;taskBusy=false;perfEl('task-strip')?.remove();document.querySelector('header')?.classList?.remove('has-task-strip')}
+function taskAdd(groups,kind,label,entries){if(entries.length)groups.push({kind,label,entries})}
+const taskEntry=(title,extra={})=>({title,...extra});
+function taskCompute(){
+ const groups=[];if(!user||!perfReady)return groups;
+ if(teacher){
+  taskAdd(groups,'grades','Rendus à évaluer', students.flatMap(st=>PERF_KEYS.filter(k=>taskNeedsGrade(st.id,k)).map(k=>taskEntry(perfName(st.id)+' · '+perfMissionTitle(k),{id:st.id,k}))));
+  taskAdd(groups,'messages','Engagements',perfUnreadEngagements().map(m=>taskEntry(perfName(m.eleve_id)+' · '+m.motif,{id:'task-msg-'+m.id})));
+  if(lifeReady){
+   taskAdd(groups,'events','Imprévus',lifeData.recipients.filter(r=>r.sent_at&&!r.retour).map(r=>taskEntry(perfName(r.eleve_id)+' · '+(lifeData.events.find(e=>e.id===r.event_id)?.titre||'Imprévu'),{id:'task-event-'+r.event_id+'-'+r.eleve_id})));
+   taskAdd(groups,'interview','Entretiens',lifeData.interviews.filter(i=>!i.retour).map(i=>taskEntry(perfName(i.eleve_id)+' · bilan à traiter',{id:'task-interview-'+i.eleve_id})));
+  }
+  taskAdd(groups,'debrief','Débriefings',perfData.debriefs.filter(d=>!d.manager_seen_at).map(d=>taskEntry(perfName(d.eleve_id)+' · débriefing',{id:'task-debrief-'+d.seance_id+'-'+d.eleve_id})));
+  if(quizReady)taskAdd(groups,'quiz-prime','Primes des quiz',quizRows.filter(r=>r.finished_at&&!r.considered_at&&quizPrime(r.score)).map(r=>taskEntry(perfName(r.eleve_id)+' · '+r.mission+' · '+quizPrime(r.score)+' €',{id:'task-quiz-'+r.id})));
+ }else{
+  const own=teamOwn(),plan=own&&teamPlan(own.demi_classe);
+  if(teamReady&&plan?.actif&&own){
+   // Seules les missions de la rotation autorisée (et les travaux en retard) sont dues.
+   const due=PERF_KEYS.filter(k=>{const w=WORKSHOPS.find(w=>w.missions.some(m=>m[0]===k));if(!w)return false;const v=teamVisit(own.equipe,w.id),required=w.missions.find(m=>m[0]===k)[1];return (v<plan.passage||(v===plan.passage&&required<=plan.seance))&&perfStatus(user.id,k)!=='envoye'&&(k!=='canva'||posterReady)&&(k!=='audio'||audioAvailable)&&(k!=='inventaire'||invReady)});
+   taskAdd(groups,'mission','Missions à rendre',due.map(k=>taskEntry(perfMissionTitle(k),{k})));
+  }else taskAdd(groups,'mission','Brouillons à terminer',PERF_KEYS.filter(k=>perfStatus(user.id,k)==='brouillon'&&teamCan(k)).map(k=>taskEntry(perfMissionTitle(k),{k})));
+  if(quizReady)taskAdd(groups,'quiz','Quiz à terminer',PERF_KEYS.filter(k=>quizReadyStatus(k)&&!quizRow(k)?.finished_at).map(k=>taskEntry(perfMissionTitle(k),{k})));
+  taskAdd(groups,'messages','Notifications',perfData.messages.filter(m=>m.eleve_id===user.id&&(!m.lu_at||(!m.clos_at&&['rappel','avertissement','blame'].includes(m.type)&&!m.engagement))).map(m=>taskEntry(m.motif,{id:'task-msg-'+m.id})));
+  if(lifeReady){
+   taskAdd(groups,'events','Imprévus',lifeData.events.flatMap(e=>{const r=lifeData.recipients.find(r=>r.event_id===e.id&&r.eleve_id===user.id);return r&&((!e.closed_at&&!r.sent_at)||(r.retour&&!r.retour_lu_at))?[taskEntry(e.titre,{id:'task-event-'+e.id})]:[]}));
+   if(lifeInterviewPending())taskAdd(groups,'interview','Mon entretien',[taskEntry(lifeData.interviews.some(i=>i.eleve_id===user.id&&i.retour)?'Lire le retour du manager':'Préparer mon bilan',{id:'task-interview-own'})]);
+  }
+  taskAdd(groups,'debrief','Débriefings',perfData.seances.filter(s=>s.demi_classe===own?.demi_classe&&(s.fin||quizPhaseSeconds(s)>=75*60+Number(s.extension_seconds||0))&&!perfData.debriefs.some(d=>d.seance_id===s.id&&d.eleve_id===user.id)).map(s=>taskEntry('Passage '+s.passage+' · séance '+s.seance,{session:s.id,id:'perf-reussite'})));
+ }
+ return groups;
+}
+function taskNeedsGrade(id,k){
+ const snap=taskSnapshot;
+ if(k==='audio'||k==='inventaire'||k==='canva'){
+  const [rows,skills]=k==='audio'?[snap?.audio||audioRows,AUDIO_SKILLS]:k==='inventaire'?[snap?.inventaire||invRows,INV_SKILLS]:[snap?.canva||posterRows,POSTER_SKILLS];
+  const r=rows.find(x=>x.eleve_id===id&&x.statut==='envoye');return !!r&&skills.some(([key])=>!Object.prototype.hasOwnProperty.call(r.evaluation||{},key));
+ }
+ const rows=snap?.written||answers;
+ if(!rows.some(x=>x.eleve_id===id&&x.mission===k&&x.statut==='envoye'))return false;
+ return comps[Number(k[0])-1].some(c=>!perfData.evaluations.some(e=>e.eleve_id===id&&e.mission===k&&e.competence===c));
+}
+async function taskTeacherRefresh(epoch,uid){
+ if(!teacher||!user||!db)return;
+ const q=async(t,cols)=>{try{return check(await db.from(t).select(cols))}catch(e){return null}};
+ const [written,audio,inventaire,canva]=await Promise.all([q('reponses','eleve_id,mission,statut'),q('mrc_audio_dialogues','eleve_id,statut,evaluation'),q('mrc_inventaire','eleve_id,statut,evaluation'),q('mrc_canva_affiches','eleve_id,statut,evaluation')]);
+ if(epoch!==perfEpoch||user?.id!==uid)return;taskSnapshot={written,audio,inventaire,canva};
+}
+function taskRender(){
+ const header=document.querySelector('header');if(!header)return;
+ if(!user||!perfReady){taskReset();return}
+ const groups=taskCompute();taskGroups=groups;
+ const fingerprint=JSON.stringify(groups);let root=perfEl('task-strip');
+ if(!root){root=document.createElement('div');root.id='task-strip';root.className='task-strip';header.append(root)}
+ header.classList.add('has-task-strip');
+ if(fingerprint===taskFingerprint&&root.innerHTML)return;
+ taskFingerprint=fingerprint;
+ const total=groups.reduce((n,g)=>n+g.entries.length,0);
+ root.innerHTML='<div class="task-title" role="status" aria-live="polite">'+(total?'🔔 '+total+' action'+(total>1?'s':'')+' à traiter':(!lifeReady||!quizReady?'Vérifie la connexion aux modules':'✓ Aucune action en attente'))+'</div><div class="task-buttons">'+groups.map((g,i)=>'<button type="button" class="task-bell" data-task-kind="'+g.kind+'" onclick="taskOpen('+i+')" title="'+esc(g.entries[0].title)+'" aria-label="'+esc(g.label+' : '+g.entries.length+'. Ouvrir '+g.entries[0].title)+'">🔔 '+esc(g.label)+' <b>'+g.entries.length+'</b></button>').join('')+'</div>'+
+ (groups.some(g=>g.entries.length>1)?'<details class="task-list"><summary>Voir toutes les actions</summary><div>'+groups.map((g,i)=>'<strong>'+esc(g.label)+'</strong>'+g.entries.map((t,j)=>'<button type="button" onclick="taskOpen('+i+','+j+')">'+esc(t.title)+' →</button>').join('')).join('')+'</div></details>':'');
+}
+function taskFocus(id){
+ const el=id&&perfEl(id);if(!el){perfEl('perf-panel')?.scrollIntoView?.({behavior:'smooth',block:'start'});return}
+ if(el.tagName==='DETAILS')el.open=true;const details=el.closest?.('details');if(details)details.open=true;
+ el.scrollIntoView?.({behavior:'smooth',block:'center'});
+ if(el.matches?.('input,textarea,button,select'))el.focus?.({preventScroll:true});else{el.setAttribute('tabindex','-1');el.focus?.({preventScroll:true})}
+}
+async function taskOpen(index,entry=0){
+ if(taskBusy||perfBusy||lifeBusy||quizBusy||!user)return;
+ const task=taskGroups[index],t=task?.entries[entry];if(!t)return;
+ const panel=perfEl('perf-panel');
+ if(panel){
+  if(quizCurrent&&!quizCurrent.finished_at&&Object.keys(quizChoices).length&&!(task.kind==='quiz'&&quizCurrent.mission===t.k)&&!confirm('Quitter le quiz en cours ? Tes choix non transmis peuvent être perdus.'))return;
+  if([...panel.querySelectorAll('form textarea,form input,form select')].some(x=>x.value!==x.defaultValue&&String(x.value||'').trim()&&x.tagName!=='SELECT')&&!confirm('Ouvrir cette action sans transmettre le formulaire en cours ?'))return;
+ }else{
+  if(!teacher&&(polishBusy||arBusy||arRequest||posterBusy||arRecorder?.state==='recording'))return alert('Attends la fin de la sauvegarde ou de l’enregistrement.');
+  if((teacher||polishChanged()||arDirty||invDirty||posterDirty)&&!confirm('Quitter la page ? Enregistre les modifications en cours avant de continuer.'))return;
+ }
+ taskBusy=true;
+ try{
+  if(task.kind==='mission'||task.kind==='grades'){
+   if(!panel||teacher)await home();
+   if(task.kind==='grades'){if(t.k==='audio')arReview(t.id);else if(t.k==='inventaire')invReview(t.id);else if(t.k==='canva')posterReview(t.id);else await review(t.id,t.k)}
+   else {if(!teamCan(t.k))return;if(t.k==='audio')arMission();else if(t.k==='inventaire')invMission();else if(t.k==='canva')posterMission();else mission(t.k)}
+   return;
+  }
+  const tab=({quiz:'quiz','quiz-prime':'quiz',messages:'messages',events:'life-events',interview:'life-interview',debrief:teacher?'debrief':'seance'})[task.kind];
+  perfTab=tab;if(!panel)await home();
+  if(task.kind==='quiz'){
+   if(quizCurrent?.mission===t.k&&!quizCurrent.finished_at){perfRender();taskFocus('quiz-attempt-clock');return}
+   await quizOpen(t.k);return;
+  }
+  if(task.kind==='quiz-prime'){quizCurrent=null;quizFilter=''}
+  if(task.kind==='debrief'&&!teacher)perfSessionChoice=t.session;
+  perfRender();taskFocus(t.id);
+ }finally{taskBusy=false}
+}
+function taskEventAckMarkup(r){
+ if(r.retour_lu_at)return '<p>✓ Lecture confirmée.</p>';
+ if(!r.retour_revision)return '<p>Actualise après installation des cloches.</p>';
+ return '<button class="perf-secondary" onclick="taskAck(\'event\','+lifeArg(r.event_id)+','+lifeArg(r.retour_revision)+')">Confirmer la lecture du retour</button>';
+}
+async function taskAck(kind,id,ref){
+ if(!user||lifeBusy||perfBusy||perfLoading)return;const epoch=perfEpoch,uid=user.id;lifeBusy=true;
+ try{const rpc=kind==='event'?'mrc_life_event_ack':'mrc_perf_debrief_ack',args=kind==='event'?{p_event:id,p_revision:ref}:{p_session:id,p_eleve:ref};const ok=check(await db.rpc(rpc,args));if(epoch!==perfEpoch||user?.id!==uid)return;await perfFetch();perfRender();perfNotice(ok?'Lecture confirmée.':'Information actualisée ; vérifie le nouveau contenu.')}
+ catch(e){if(epoch===perfEpoch)perfNotice(e.message,true)}
+ finally{if(epoch===perfEpoch)lifeBusy=false}
 }
 
 if(db)start();else main.textContent='Connexion indisponible : vérifier Internet.';</script></html>
